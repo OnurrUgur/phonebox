@@ -190,8 +190,9 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   agent reads what each output and each playing application plays with `parec` (8 kHz), keeps only the loudest sample
   of the last second in memory, and sends that one number per output and application to the phone. Audio is never
   stored, logged or sent. Microphones are not read, though a virtual output can carry a microphone routed into it.
-  Capture stops about ten seconds after the phone stops asking. KDE Plasma's tray shows these captures as "using the
-  microphone".
+  Capture stops about ten seconds after the phone stops asking. Meters run only on PipeWire (pipewire-pulse): under
+  PulseAudio itself no capture starts and the levels stay at 0, since PulseAudio could move a capture onto a microphone
+  when its output goes away. KDE Plasma's tray shows these captures as "using the microphone".
 - **Sound for the Spectrum bars widget** (Windows): while an enabled page with the widget is on the phone's screen,
   the agent captures what the default output device plays, analyzes it in memory and sends only 48 loudness levels
   per frame to the phone. Audio is never stored or sent; capture stops a few seconds after the widget leaves the

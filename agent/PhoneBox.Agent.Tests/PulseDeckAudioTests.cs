@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using PhoneBox.Agent;
 using Xunit;
 
@@ -921,6 +922,36 @@ public sealed class PulseDeckAudioTests
         Assert.Equal(count, started.Count);
     }
 
+    [Fact]
+    public void UnderPulseAudioItselfNoMeterStarts()
+    {
+        // PulseAudio has no node.dont-reconnect: a capture whose output goes away could move onto the microphone
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        using var audio = new PulseDeckAudio(args => args is ["info"] ? PulseAudio14Info : PactlFor(args), () => clock, meters);
+        audio.WantLevels();
+        var listed = audio.Read(fresh: true)!;
+        Assert.Empty(started);
+        Assert.All(listed.Devices, d => Assert.Equal(0, d.Peak));
+        Assert.All(listed.Sessions, s => Assert.Equal(0, s.Peak));
+    }
+
+    [Theory]
+    [InlineData("Server Name: PulseAudio (on PipeWire 1.6.2)", true)]
+    [InlineData("Server Name: pulseaudio", false)]
+    [InlineData("Server Name: PulseAudio", false)]
+    [InlineData("Server Version: 15.0.0 (on PipeWire 1.6.2)", false)] // only the server's name counts
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void MetersNeedPipeWire(string? info, bool pipeWire) => Assert.Equal(pipeWire, PulseDeckAudio.OnPipeWire(info));
+
+    [Fact]
+    public void TheFixturesNameTheirServers()
+    {
+        Assert.True(PulseDeckAudio.OnPipeWire(PipeWireInfo(Scarlett, Mic)));
+        Assert.False(PulseDeckAudio.OnPipeWire(PulseAudio14Info));
+    }
+
     private static string? PactlFor(IReadOnlyList<string> args) => string.Join(' ', args) switch
     {
         "list sinks" => Sinks, "list sources" => Sources, "list sink-inputs" => Inputs, "info" => PipeWireInfo(Scarlett, Mic), _ => "",
@@ -1072,4 +1103,44 @@ public sealed class PulseDeckAudioTests
     public void LinuxLevelsAreOptIn(string json, bool on) =>
         Assert.Equal(on, System.Text.Json.JsonSerializer.Deserialize<AgentConfig>(json,
             new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!.Controls.LinuxLevels);
+
+    /// <summary>Through the real route, not only <see cref="ControlDeck.Snapshot"/>: a typed <c>bool?</c> answered 400 to
+    /// <c>?levels=1</c>, and every Control Deck state request with it.</summary>
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("?levels=true", true)]
+    [InlineData("?levels=1", true)]
+    [InlineData("?levels=false", false)]
+    [InlineData("?levels=yes-please", false)]
+    public async Task TheStateRouteAnswersAnyLevelsValue(string query, bool metered)
+    {
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        var directory = Path.Combine(Path.GetTempPath(), "phonebox-levels-route-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "config.json");
+            File.WriteAllText(path, """{"controls":{"linuxLevels":true},"pages":[{"id":"audio","enabled":true,"widgets":[{"id":"m","type":"audio-meter"}]}]}""");
+            var pulse = new PulseDeckAudio(PactlFor, () => clock, meters);
+            using var media = new MediaMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<MediaMonitor>.Instance);
+            var native = new PortableDeckNative(new AudioControl(), media, _ => null, pulse);
+            using var deck = new ControlDeck(new ConfigStore(path), native,
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<ControlDeck>.Instance, () => clock);
+            var builder = Microsoft.AspNetCore.Builder.WebApplication.CreateSlimBuilder();
+            builder.WebHost.UseUrls("http://127.0.0.1:0");
+            Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(builder.Services, deck);
+            await using var app = builder.Build();
+            ControlDeck.MapState(app);
+            await app.StartAsync();
+            var address = app.Urls.First();
+            using var http = new HttpClient();
+            var response = await http.GetAsync(address + "/api/controls/state" + query);
+            Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains("\"audio\"", await response.Content.ReadAsStringAsync());
+            Assert.Equal(metered, started.Count > 0);
+            await app.StopAsync();
+        }
+        finally { Directory.Delete(directory, true); }
+    }
 }

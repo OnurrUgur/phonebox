@@ -146,6 +146,19 @@ public sealed partial class ControlDeck : BackgroundService
 
     /// <param name="levels">The phone's deck widgets ask for level meters; the desktop settings page reads the same state
     /// without them, so opening a control's options on the computer starts no on-demand meter (parec on Linux).</param>
+    /// <summary>
+    /// GET /api/controls/state. Only the phone's widgets that draw level meters send <c>?levels=true</c>: the settings
+    /// page and the other deck widgets read the same state and must start no meter. The value is read leniently (a
+    /// typed <c>bool?</c> would answer 400 to <c>levels=1</c>, and the whole deck with it): "true" or "1" asks for
+    /// levels, anything else does not.
+    /// </summary>
+    internal static void MapState(IEndpointRouteBuilder app) =>
+        app.MapGet("/api/controls/state", async (string? levels, ControlDeck deck, CancellationToken ct) =>
+            Results.Json(await deck.Snapshot(ct, WantsLevels(levels))));
+
+    internal static bool WantsLevels(string? levels) =>
+        levels is "1" || string.Equals(levels, "true", StringComparison.OrdinalIgnoreCase);
+
     public async Task<object> Snapshot(CancellationToken ct, bool levels = false)
     {
         RefreshHardware();

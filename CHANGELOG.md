@@ -7,7 +7,7 @@
   phone's deck widgets ask for levels, the agent reads the level of each output and playing application stream with
   `parec` (same package as `pactl`; 8 kHz, only the loudest sample of the last second is kept), and stops about ten
   seconds after the phone stops asking. Microphones are never read, also not when an output or application goes away
-  mid-capture. KDE Plasma's tray lists the meters as using the microphone while they run. The guide no longer says the
+  mid-capture: meters need PipeWire, and under PulseAudio itself the levels stay at 0. KDE Plasma's tray lists the meters as using the microphone while they run. The guide no longer says the
   audio device list, microphone and per-application volume work only on Windows.
 
 - MQTT follow-up to the first step (#739, [t7spotter](https://github.com/t7spotter)): a broker that accepts the login and

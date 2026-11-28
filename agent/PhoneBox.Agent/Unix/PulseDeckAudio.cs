@@ -95,7 +95,25 @@ internal sealed partial class PulseDeckAudio(Func<IReadOnlyList<string>, string?
         var (defaultSink, defaultSource) = Defaults(info);
         var sources = Parse(sourcesText);
         var audio = Build(Parse(sinksText), sources, Parse(inputsText), defaultSink, defaultSource);
-        return meters is not null && _now() < Interlocked.Read(ref _levelsUntil) ? WithLevels(audio, sources, meters) : audio;
+        if (meters is null || _now() >= Interlocked.Read(ref _levelsUntil)) return audio;
+        if (OnPipeWire(info)) return WithLevels(audio, sources, meters);
+        // real PulseAudio has no node.dont-reconnect: a monitor capture whose output goes away could be moved onto the
+        // default source, a microphone, so there the levels stay at 0 and no capture runs
+        meters.Retain(new HashSet<string>());
+        return audio;
+    }
+
+    /// <summary>Whether the sound server is PipeWire (pipewire-pulse), from <c>pactl info</c>'s "Server Name: PulseAudio
+    /// (on PipeWire 1.6.2)". Only there does <c>node.dont-reconnect</c> keep a meter off the microphone.</summary>
+    internal static bool OnPipeWire(string? info)
+    {
+        foreach (var raw in (info ?? "").Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.StartsWith("Server Name:", StringComparison.Ordinal))
+                return line.Contains("on PipeWire", StringComparison.OrdinalIgnoreCase);
+        }
+        return false;
     }
 
     /// <summary>The listing with the level of every output (its monitor source) and application stream.</summary>

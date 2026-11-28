@@ -135,7 +135,8 @@ sample of the last second, the same linear 0–1 peak Windows reports. They stop
 asking, at once when their output or stream goes away, and at most 32 run; a capture that ends at once is not retried
 for five seconds. Microphones are never read: an output without a listed monitor gets no meter, and the captures carry
 `node.dont-reconnect`, so PipeWire leaves them unlinked rather than moving them to the microphone when their output or
-application goes away. KDE Plasma still lists any monitor capture as "using the microphone" in its tray (as it does for
+application goes away. That property is PipeWire's, so meters start only when `pactl info` names a server "on
+PipeWire"; under PulseAudio itself no capture starts and the levels stay at 0. KDE Plasma still lists any monitor capture as "using the microphone" in its tray (as it does for
 other mixers' meters), so the indicator shows PhoneBox while the meters run. Ducking, which waits for signal on a
 microphone, does not start on Linux. On macOS, on Linux without `pactl`, and on Linux
 where `pactl` has not yet reached a sound server (PipeWire without pipewire-pulse), master volume/media controls
