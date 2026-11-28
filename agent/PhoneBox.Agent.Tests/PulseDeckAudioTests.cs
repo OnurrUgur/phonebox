@@ -1024,7 +1024,12 @@ public sealed class PulseDeckAudioTests
     }
 
     [Fact]
-    public async Task OnlyThePhonesStateRequestStartsMeters()
+    public async Task OnlyThePhonesStateRequestStartsMeters() => await StateRequestsStartMeters(switchedOn: true);
+
+    [Fact]
+    public async Task WithLinuxLevelsOffNothingStartsParec() => await StateRequestsStartMeters(switchedOn: false);
+
+    private static async Task StateRequestsStartMeters(bool switchedOn)
     {
         long clock = 0;
         var (meters, started, _) = FakeMeters(() => clock);
@@ -1033,7 +1038,8 @@ public sealed class PulseDeckAudioTests
         try
         {
             var path = Path.Combine(directory, "config.json");
-            File.WriteAllText(path, """{"pages":[{"id":"audio","enabled":true,"widgets":[{"id":"m","type":"audio-mixer"}]}]}""");
+            File.WriteAllText(path, """{"controls":{"linuxLevels":SWITCH},"pages":[{"id":"audio","enabled":true,"widgets":[{"id":"m","type":"audio-mixer"}]}]}"""
+                .Replace("SWITCH", switchedOn ? "true" : "false"));
             var pulse = new PulseDeckAudio(PactlFor, () => clock, meters);
             using var media = new MediaMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<MediaMonitor>.Instance);
             var native = new PortableDeckNative(new AudioControl(), media, _ => null, pulse);
@@ -1052,8 +1058,18 @@ public sealed class PulseDeckAudioTests
             clock += 1000;
             await Task.Delay(450);
             await deck.Snapshot(CancellationToken.None, levels: true);
-            Assert.NotEmpty(started);
+            if (switchedOn) Assert.NotEmpty(started);
+            else Assert.Empty(started); // off by default: even the phone's request reads no parec
         }
         finally { Directory.Delete(directory, true); }
     }
+
+    [Theory]
+    [InlineData("""{"controls":{}}""", false)]                      // off by default
+    [InlineData("""{"controls":{"linuxLevels":null}}""", false)]    // a hand-edited null reads as off
+    [InlineData("""{"controls":{"linuxLevels":true}}""", true)]
+    [InlineData("""{}""", false)]
+    public void LinuxLevelsAreOptIn(string json, bool on) =>
+        Assert.Equal(on, System.Text.Json.JsonSerializer.Deserialize<AgentConfig>(json,
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!.Controls.LinuxLevels);
 }

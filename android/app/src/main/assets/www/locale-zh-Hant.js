@@ -798,6 +798,8 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.z.colour": "顏色",
       "s.cd.lead": "在此定義連結, 然後將小工具添加到頁面。 儲存會應用更改。 可執行程式路徑和證書會留在這台電腦上。",
       "s.cd.audio": "允許電腦聽音訊",
+      "s.cd.linuxLevels": "在 Linux 上顯示聲音音量",
+      "s.cd.linuxLevelsHint": "預設關閉。當帶有音量表的 Control Deck 小工具顯示在手機螢幕上時,代理程式會用 parec 讀取每個輸出與應用程式正在播放的內容以顯示其音量,只保留這一個數值。不會錄製或傳送任何內容。KDE Plasma 可能會將此顯示為正在使用麥克風。",
       "s.cd.power": "啟用按住確認電源控制",
       "s.cd.radioLogos": "允許第三方廣播標誌查找 (廣播瀏覽器 / TuneIn)",
       "s.cd.spotifyConn": "Spotify 連結",

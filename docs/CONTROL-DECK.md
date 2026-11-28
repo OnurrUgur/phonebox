@@ -123,7 +123,9 @@ and mute, and switching the default output and microphone, so the application mi
 volume, balance, microphone, push-to-talk, emergency mute, audio profiles and output/input selection widgets work.
 Linux has one default device per direction, so all three Windows roles follow it. Monitor sources and streams a
 module made (the loopbacks of a virtual mixer, a combine sink) are left out; virtual sinks (`module-null-sink`)
-are listed as outputs. Level meters on Linux use `parec` (same package as `pactl`): while an enabled page holds a widget that draws meters
+are listed as outputs. Level meters on Linux are off by default: **Show sound levels on Linux** in the Control Deck
+settings turns them on (KDE Plasma shows the captures as microphone use, so it is a choice). They use `parec` (same
+package as `pactl`): while an enabled page holds a widget that draws meters
 (application mixer, application volume, device volume, channel balance, audio levels) and the phone's deck widgets ask
 for levels (the desktop settings page never does), one `parec` per output (the source listed as its monitor) and per
 playing application stream (`--monitor-stream`; a paused one gets 0) reads 8 kHz audio and keeps only the loudest

@@ -5,6 +5,13 @@ public sealed class ControlDeckConfig
     public bool AllowListening { get; set; }
     public bool AllowPower { get; set; }
     public bool AllowOnlineRadioLogos { get; set; }
+    /// <summary>
+    /// Linux level meters (parec), off by default: reading what an output or application plays makes KDE Plasma's tray
+    /// say the agent is using the microphone, so the user turns them on knowingly. Off, nothing starts parec. Windows
+    /// reads its meters from Core Audio and ignores this. A hand-edited null reads as off.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool LinuxLevels { get; set; }
     public List<DeckAction> Actions { get; set; } = [];
     public List<DeckProfile> Profiles { get; set; } = [];
     public string? SpotifyToken { get; set; }

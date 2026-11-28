@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Linux: the Control Deck's **level meters** move. While an enabled page holds a widget that draws meters and the
+- Linux: the Control Deck's **level meters** can move, with **Show sound levels on Linux** (Control Deck settings, off
+  by default, since KDE Plasma's tray shows the captures as microphone use). While an enabled page holds a widget that draws meters and the
   phone's deck widgets ask for levels, the agent reads the level of each output and playing application stream with
   `parec` (same package as `pactl`; 8 kHz, only the loudest sample of the last second is kept), and stops about ten
   seconds after the phone stops asking. Microphones are never read, also not when an output or application goes away
