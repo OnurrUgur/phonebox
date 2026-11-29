@@ -907,6 +907,26 @@ public sealed class PulseDeckAudioTests
     }
 
     [Fact]
+    public void AMeterWhoseReaderCannotStartIsStoppedAndRetriedLater()
+    {
+        long clock = 0;
+        var stops = 0;
+        var starts = 0;
+        using var meters = new PulseMeters(_ => { starts++; return new(new MemoryStream(), () => stops++); }, () => clock)
+        {
+            StartReader = _ => throw new OutOfMemoryException("no thread"),
+        };
+        Assert.Equal(0, meters.Level("output:x", () => PulseMeters.OutputArgs("x.monitor")));
+        Assert.Equal(1, stops);          // the capture is not left running unread
+        Assert.Equal(0, meters.Running);
+        meters.Level("output:x", () => PulseMeters.OutputArgs("x.monitor"));
+        Assert.Equal(1, starts);         // and not started again at once
+        clock = PulseMeters.RetryMs;
+        meters.Level("output:x", () => PulseMeters.OutputArgs("x.monitor"));
+        Assert.Equal(2, starts);
+    }
+
+    [Fact]
     public void LevelsAreReadOnlyWhileAPhoneWantsThem()
     {
         long clock = 0;
