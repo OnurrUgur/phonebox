@@ -484,12 +484,15 @@ public static class KeySender
     {
         lock (UnixSendLock)
         {
-            // the action is sent even when the pending move failed: a button release must never be lost to it
-            Exception? moveFailed = null;
+            // a button release is sent even when the pending move failed, so a button is never left held; anything else
+            // (a click, a scroll) would land at the old position, so a failed move stops it
             try { FlushUnixMove(); }
-            catch (InvalidOperationException ex) { moveFailed = ex; }
+            catch (InvalidOperationException) when (args is ["mouseup", ..])
+            {
+                UnixMouse(args);
+                throw;
+            }
             UnixMouse(args);
-            if (moveFailed is not null) throw moveFailed;
         }
     }
 

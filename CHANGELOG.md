@@ -283,6 +283,9 @@
   `DISPLAY` and the rest into the user manager, so after a reboot the agent took Wayland for X11 (keys through
   xdotool, the screen off through xset) until it was restarted. For the first three minutes it now takes the session's
   variables it lacks from `systemctl --user show-environment`, for itself and the programs it starts (#838, [mikicolmena](https://github.com/mikicolmena)).
+- **Antigravity** quotas: when the `agy` command gives no quota (most often because it is not signed in), it is run
+  again only after 30 minutes instead of on every refresh, so it no longer opens Antigravity's sign-in every
+  30 seconds (#861). The app's own server is still read on every refresh.
 - Linux: the Control Deck's **level meters** can move, with **Show sound levels on Linux** (Control Deck settings, off
   by default, since KDE Plasma's tray shows the captures as microphone use). While an enabled page holds a widget that draws meters and the
   phone's deck widgets ask for levels, the agent reads the level of each output and playing application stream with
