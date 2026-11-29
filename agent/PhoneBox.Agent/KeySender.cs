@@ -484,8 +484,12 @@ public static class KeySender
     {
         lock (UnixSendLock)
         {
-            FlushUnixMove();
+            // the action is sent even when the pending move failed: a button release must never be lost to it
+            Exception? moveFailed = null;
+            try { FlushUnixMove(); }
+            catch (InvalidOperationException ex) { moveFailed = ex; }
             UnixMouse(args);
+            if (moveFailed is not null) throw moveFailed;
         }
     }
 
