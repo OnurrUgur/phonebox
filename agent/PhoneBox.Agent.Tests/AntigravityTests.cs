@@ -951,11 +951,12 @@ public sealed class AntigravityTests
 [Collection("Process deadline")]
 public sealed class AntigravityCliProcessTests
 {
-    private static ProcessStartInfo Shell(string windows, string unix)
+    private static ProcessStartInfo Shell(string windows, string unix, string? marker = null)
     {
         var info = new ProcessStartInfo(OperatingSystem.IsWindows()
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe") : "/bin/sh");
         foreach (var arg in OperatingSystem.IsWindows() ? new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", windows } : new[] { "-c", unix }) info.ArgumentList.Add(arg);
+        if (marker is not null) info.Environment["PB_TEST_MARKER"] = marker;
         return info;
     }
 
@@ -973,8 +974,9 @@ public sealed class AntigravityCliProcessTests
         {
             var sw = Stopwatch.StartNew();
             var run = await QuotaMonitor.RunAntigravityUsageProcessAsync(Shell(
-                $"[IO.File]::WriteAllText('{marker}', [string]$PID); [Console]::Out.WriteLine('Authentication required. Please visit the URL to log in:'); [Console]::Out.Flush(); Start-Sleep -Seconds 60",
-                $"echo $$ > '{marker}'; echo 'Authentication required. Please visit the URL to log in:'; exec sleep 60"),
+                "[IO.File]::WriteAllText($env:PB_TEST_MARKER, [string]$PID); [Console]::Out.WriteLine('Authentication required. Please visit the URL to log in:'); [Console]::Out.Flush(); Start-Sleep -Seconds 60",
+                "echo $$ > \"$PB_TEST_MARKER\"; echo 'Authentication required. Please visit the URL to log in:'; exec sleep 60",
+                marker),
                 TimeSpan.FromSeconds(20),
                 CancellationToken.None);
             sw.Stop();
@@ -1013,8 +1015,9 @@ public sealed class AntigravityCliProcessTests
         try
         {
             await Assert.ThrowsAsync<TimeoutException>(() => QuotaMonitor.RunAntigravityUsageProcessAsync(Shell(
-                $"[IO.File]::WriteAllText('{marker}', [string]$PID); Start-Sleep -Seconds 60",
-                $"echo $$ > '{marker}'; exec sleep 60"),
+                "[IO.File]::WriteAllText($env:PB_TEST_MARKER, [string]$PID); Start-Sleep -Seconds 60",
+                "echo $$ > \"$PB_TEST_MARKER\"; exec sleep 60",
+                marker),
                 TimeSpan.FromSeconds(4),
                 CancellationToken.None));
             Assert.True(File.Exists(marker));

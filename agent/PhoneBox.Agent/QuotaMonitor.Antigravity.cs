@@ -112,6 +112,11 @@ public sealed partial class QuotaMonitor
 
         var endpoints = findEndpoints().Distinct().Take(8).ToArray();
         var provider = endpoints.Length > 0 ? await readEndpoints(endpoints, ct) : null;
+        if (!IsAntigravityEnabled())
+        {
+            ResetAntigravityState();
+            return false;
+        }
         if (provider is not null)
         {
             _antigravity = provider;
@@ -138,6 +143,12 @@ public sealed partial class QuotaMonitor
             {
                 log.LogDebug("Antigravity CLI quota refresh failed ({Kind})", ex.GetType().Name);
                 cliRead = new AntigravityCliRead(AntigravityCliOutcome.Unavailable, null);
+            }
+
+            if (!IsAntigravityEnabled())
+            {
+                ResetAntigravityState();
+                return false;
             }
 
             if (cliRead.Outcome == AntigravityCliOutcome.Ok && cliRead.Provider is not null)
