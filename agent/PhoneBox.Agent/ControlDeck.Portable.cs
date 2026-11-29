@@ -205,6 +205,7 @@ internal sealed class PortableDeckNative(
     public async IAsyncEnumerable<DeckAudioPacket> Listen([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     { await Task.CompletedTask; yield break; }
     public void WantLevels() => pulse?.WantLevels();
+    public void DropLevels() => pulse?.DropLevels();
     public void Dispose()
     {
         StopSound(null);
