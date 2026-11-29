@@ -2,10 +2,19 @@
 
 ## Unreleased
 
+- Linux: the **Trackpad works under Wayland** (KDE Plasma, GNOME). It drove the pointer with xdotool only, which
+  reaches only XWayland windows there, so moves, clicks, drags and scrolls did nothing in native windows. Under
+  Wayland it now uses ydotool 1.x (relative moves, button codes, the wheel by notches), and says when only ydotool 0.1.x
+  is installed, which can't drag or scroll, or when nothing that can is. X11 keeps xdotool. ([mikicolmena](https://github.com/mikicolmena))
+
+- Linux: the Discord widgets find a **Flatpak or Snap Discord** (Stable, Canary, PTB, and Vesktop's Flatpak), whose socket is
+  in the sandbox's runtime folder (`$XDG_RUNTIME_DIR/app/com.discordapp.Discord`, `snap.discord`) rather than in
+  `$XDG_RUNTIME_DIR` itself; before, they said Discord was not running. Sandbox folders are looked for only under
+  `$XDG_RUNTIME_DIR`, which only you can write; without it (macOS) the one folder as before, and there only a socket
+  your own account made is used, since anyone can create one in `/tmp`. ([mikicolmena](https://github.com/mikicolmena))
 - Linux: the disk widgets list a second disk mounted under `/run/media/<user>`, where udisks mounts it on Fedora,
   Arch, openSUSE and Bazzite (Ubuntu's `/media` was already listed), and the atomic distributions' `/var/home` and
   `/var/mnt` (Fedora Silverblue and Kinoite, Bazzite). ([mikicolmena](https://github.com/mikicolmena))
-
 - Linux: the Control Deck's **Display brightness** works on KDE Plasma (6.2 or later). It lists the displays Plasma's own
   brightness slider has (a laptop panel, and external monitors through DDC/CI or KWin's dimming) and sets them through
   PowerDevil's `org.kde.ScreenBrightness` with `busctl`, without Plasma's on-screen indicator. Other desktops still
