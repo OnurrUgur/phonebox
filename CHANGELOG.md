@@ -2,31 +2,6 @@
 
 ## Unreleased
 
-- Linux: the **Trackpad works under Wayland** (KDE Plasma, GNOME). It drove the pointer with xdotool only, which
-  reaches only XWayland windows there, so moves, clicks, drags and scrolls did nothing in native windows. Under
-  Wayland it now uses ydotool 1.x (relative moves, button codes, the wheel by notches), and says when only ydotool 0.1.x
-  is installed, which can't drag or scroll, or when nothing that can is. X11 keeps xdotool. ([mikicolmena](https://github.com/mikicolmena))
-
-- Linux: the Discord widgets find a **Flatpak or Snap Discord** (Stable, Canary, PTB, and Vesktop's Flatpak), whose socket is
-  in the sandbox's runtime folder (`$XDG_RUNTIME_DIR/app/com.discordapp.Discord`, `snap.discord`) rather than in
-  `$XDG_RUNTIME_DIR` itself; before, they said Discord was not running. Sandbox folders are looked for only under
-  `$XDG_RUNTIME_DIR`, which only you can write; without it (macOS) the one folder as before, and there only a socket
-  your own account made is used, since anyone can create one in `/tmp`. ([mikicolmena](https://github.com/mikicolmena))
-- Linux: the disk widgets list a second disk mounted under `/run/media/<user>`, where udisks mounts it on Fedora,
-  Arch, openSUSE and Bazzite (Ubuntu's `/media` was already listed), and the atomic distributions' `/var/home` and
-  `/var/mnt` (Fedora Silverblue and Kinoite, Bazzite). ([mikicolmena](https://github.com/mikicolmena))
-- Linux: the Control Deck's **Display brightness** works on KDE Plasma (6.2 or later). It lists the displays Plasma's own
-  brightness slider has (a laptop panel, and external monitors through DDC/CI or KWin's dimming) and sets them through
-  PowerDevil's `org.kde.ScreenBrightness` with `busctl`, without Plasma's on-screen indicator. Other desktops still
-  list no displays. ([mikicolmena](https://github.com/mikicolmena))
-- Linux: the Control Deck's **level meters** can move, with **Show sound levels on Linux** (Control Deck settings, off
-  by default, since KDE Plasma's tray shows the captures as microphone use). While an enabled page holds a widget that draws meters and the
-  phone's deck widgets ask for levels, the agent reads the level of each output and playing application stream with
-  `parec` (same package as `pactl`; 8 kHz, only the loudest sample of the last second is kept), and stops about ten
-  seconds after the phone stops asking. Microphones are never read, also not when an output or application goes away
-  mid-capture: meters need PipeWire, and under PulseAudio itself the levels stay at 0. KDE Plasma's tray lists the meters as using the microphone while they run. The guide no longer says the
-  audio device list, microphone and per-application volume work only on Windows. ([mikicolmena](https://github.com/mikicolmena))
-
 - MQTT follow-up to the first step (#739, [t7spotter](https://github.com/t7spotter)): a broker that accepts the login and
   then drops the connection (a duplicate client ID, an access list) is retried more and more slowly instead of every
   5 seconds, and the log notes it once: the wait starts over after a connection has held for a minute or when the
@@ -308,6 +283,20 @@
   `DISPLAY` and the rest into the user manager, so after a reboot the agent took Wayland for X11 (keys through
   xdotool, the screen off through xset) until it was restarted. For the first three minutes it now takes the session's
   variables it lacks from `systemctl --user show-environment`, for itself and the programs it starts (#838, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: the Control Deck's **level meters** can move, with **Show sound levels on Linux** (Control Deck settings, off
+  by default, since KDE Plasma's tray shows the captures as microphone use). While an enabled page holds a widget that draws meters and the
+  phone's deck widgets ask for levels, the agent reads the level of each output and playing application stream with
+  `parec` (same package as `pactl`; 8 kHz, only the loudest sample of the last second is kept), and stops about ten
+  seconds after the phone stops asking. Microphones are never read, also not when an output or application goes away
+  mid-capture: meters need PipeWire, and under PulseAudio itself the levels stay at 0. KDE Plasma's tray lists the meters as using the microphone while they run. The guide no longer says the
+  audio device list, microphone and per-application volume work only on Windows (#792, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: the disk widgets list a second disk mounted under `/run/media/<user>`, where udisks mounts it on Fedora,
+  Arch, openSUSE and Bazzite (Ubuntu's `/media` was already listed), and the atomic distributions' `/var/home` and
+  `/var/mnt` (Fedora Silverblue and Kinoite, Bazzite) (#840, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: the **Trackpad works under Wayland** (KDE Plasma, GNOME). It drove the pointer with xdotool only, which
+  reaches only XWayland windows there, so moves, clicks, drags and scrolls did nothing in native windows. Under
+  Wayland it now uses ydotool 1.x (relative moves, button codes, the wheel by notches), and says when only ydotool 0.1.x
+  is installed, which can't drag or scroll, or when nothing that can is. X11 keeps xdotool (#842, [mikicolmena](https://github.com/mikicolmena)).
 
 ## 0.9.32 — 2026-11-27
 
