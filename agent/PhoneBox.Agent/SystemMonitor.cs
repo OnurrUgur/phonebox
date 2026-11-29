@@ -655,7 +655,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
     internal static bool ListedVolume(string name) =>
         name.Length > 0
         && (name == "/" || name.StartsWith("/home") || name.StartsWith("/mnt/") || name.StartsWith("/media/")
-            || name.StartsWith("/run/media/") || name == "/var/home" || name.StartsWith("/var/home/") || name.StartsWith("/var/mnt/")
+            || name.StartsWith("/run/media/") || name == "/var/home" || name.StartsWith("/var/home/") || name == "/var/mnt" || name.StartsWith("/var/mnt/")
             || name.StartsWith("/Volumes/") || name.StartsWith("/data"))
         && !name.Contains("/wsl") && !name.Contains("docker") && !name.StartsWith("/mnt/c");
 

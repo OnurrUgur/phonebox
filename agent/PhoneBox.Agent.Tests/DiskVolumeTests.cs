@@ -11,6 +11,8 @@ public sealed class DiskVolumeTests
     [InlineData("/run/media/ana/Games", true)]       // Fedora, Arch, openSUSE, Bazzite
     [InlineData("/var/home", true)]                  // Fedora Silverblue / Kinoite, Bazzite
     [InlineData("/var/mnt/storage", true)]
+    [InlineData("/var/mnt", true)]                   // a disk mounted at /mnt itself (Silverblue: /mnt -> /var/mnt)
+    [InlineData("/var/mntx", false)]
     [InlineData("/mnt/data", true)]
     [InlineData("/data", true)]
     [InlineData("/Volumes/External", true)]          // macOS
