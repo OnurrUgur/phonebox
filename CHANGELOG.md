@@ -8,7 +8,7 @@
   `parec` (same package as `pactl`; 8 kHz, only the loudest sample of the last second is kept), and stops about ten
   seconds after the phone stops asking. Microphones are never read, also not when an output or application goes away
   mid-capture: meters need PipeWire, and under PulseAudio itself the levels stay at 0. KDE Plasma's tray lists the meters as using the microphone while they run. The guide no longer says the
-  audio device list, microphone and per-application volume work only on Windows.
+  audio device list, microphone and per-application volume work only on Windows. ([mikicolmena](https://github.com/mikicolmena))
 
 - MQTT follow-up to the first step (#739, [t7spotter](https://github.com/t7spotter)): a broker that accepts the login and
   then drops the connection (a duplicate client ID, an access list) is retried more and more slowly instead of every
